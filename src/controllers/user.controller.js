@@ -1,6 +1,10 @@
 import { User, ROLES } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
 import { saveUserWithAvatar } from './auth.controller.js';
+import { notifyUser } from '../services/notification.service.js';
+import { disconnectUser, emitToUser } from '../realtime/socket.js';
+
+const ROLE_LABELS = { promoter: 'Promoter', manager: 'Manager', admin: 'Admin' };
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -66,8 +70,20 @@ export async function updateUserRole(req, res) {
   const user = await User.findById(req.params.id);
   if (!user) throw ApiError.notFound('User not found');
 
+  const previousRole = user.role;
   user.role = role;
   await user.save();
+
+  if (previousRole !== role) {
+    // Tell the user's open sessions to refetch their profile so role-gated UI updates live.
+    emitToUser(user._id, 'auth:changed', { reason: 'role' });
+    await notifyUser(user._id, {
+      type: 'account',
+      title: `Your role is now ${ROLE_LABELS[role]}`,
+      message: `An admin changed your role from ${ROLE_LABELS[previousRole]} to ${ROLE_LABELS[role]}.`,
+    });
+  }
+
   res.json({ success: true, user });
 }
 
@@ -86,5 +102,12 @@ export async function updateUserStatus(req, res) {
 
   user.isActive = isActive;
   await user.save();
+
+  if (!isActive) {
+    // Let open sessions sign out, then cut their realtime connection.
+    emitToUser(user._id, 'auth:changed', { reason: 'deactivated' });
+    disconnectUser(user._id);
+  }
+
   res.json({ success: true, user });
 }
