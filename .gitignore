@@ -1,3 +1,6 @@
 node_modules
-.env
 *.log
+
+# Secrets: never commit any env file (backups included); only the example.
+.env*
+!.env.example

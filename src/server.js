@@ -14,8 +14,8 @@ async function start() {
     const server = http.createServer(app);
     initSocket(server);
 
-    server.listen(env.port, () => {
-      console.log(`EasyTaka API + realtime running on http://localhost:${env.port} (${env.nodeEnv})`);
+    server.listen(env.port, env.host, () => {
+      console.log(`EasyTaka API + realtime running on http://${env.host}:${env.port} (${env.nodeEnv})`);
     });
   } catch (err) {
     console.error('Failed to start server:', err.message);
