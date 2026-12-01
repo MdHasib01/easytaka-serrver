@@ -1,0 +1,47 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import mongoose from 'mongoose';
+import { env } from './config/env.js';
+import authRoutes from './routes/auth.routes.js';
+import userRoutes from './routes/user.routes.js';
+import uploadRoutes from './routes/upload.routes.js';
+import { notFound, errorHandler } from './middleware/error.js';
+
+const app = express();
+
+app.set('trust proxy', 1);
+app.use(helmet());
+app.use(
+  cors({
+    origin(origin, cb) {
+      // Allow same-origin / server-to-server requests (no Origin header) and configured clients.
+      if (!origin || env.clientUrls.includes(origin)) return cb(null, true);
+      cb(null, false);
+    },
+    credentials: true,
+  })
+);
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+
+const DB_STATES = ['disconnected', 'connected', 'connecting', 'disconnecting'];
+app.get('/api/health', (_req, res) => {
+  res.json({
+    success: true,
+    status: 'ok',
+    db: DB_STATES[mongoose.connection.readyState] ?? 'unknown',
+    time: new Date().toISOString(),
+  });
+});
+
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/uploads', uploadRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;
