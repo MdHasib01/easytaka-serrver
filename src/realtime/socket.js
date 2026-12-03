@@ -10,6 +10,7 @@ import { AUTH_COOKIE, verifyToken } from '../utils/token.js';
  * Rooms:
  *   user:<id>  every socket of one user (all their tabs/devices) — notifications, read-state sync
  *   members    every authenticated socket — chat messages, reactions, pins, typing
+ *   staff      managers & admins — approval queue changes
  *
  * Writes go through the REST API; controllers call the emit helpers below after saving.
  * Sockets only send ephemeral signals (typing), never persisted data.
@@ -18,6 +19,8 @@ import { AUTH_COOKIE, verifyToken } from '../utils/token.js';
 let io = null;
 
 const MEMBERS_ROOM = 'members';
+const STAFF_ROOM = 'staff';
+const STAFF_ROLES = ['manager', 'admin'];
 const userRoom = (userId) => `user:${userId}`;
 
 function readCookie(header, name) {
@@ -72,6 +75,7 @@ export function initSocket(httpServer) {
     const me = socket.data.user;
     socket.join(userRoom(me.id));
     socket.join(MEMBERS_ROOM);
+    if (STAFF_ROLES.includes(me.role)) socket.join(STAFF_ROOM);
 
     // Ephemeral typing signal, relayed to everyone else. Throttled client-side.
     socket.on('chat:typing', (payload) => {
@@ -94,6 +98,11 @@ export function emitToUser(userId, event, payload) {
 
 export function emitToMembers(event, payload) {
   io?.to(MEMBERS_ROOM).emit(event, payload);
+}
+
+/** Managers & admins (approvers). */
+export function emitToStaff(event, payload) {
+  io?.to(STAFF_ROOM).emit(event, payload);
 }
 
 /** Force-close every socket of a user (e.g. after deactivation). */
