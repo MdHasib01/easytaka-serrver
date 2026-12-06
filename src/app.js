@@ -9,6 +9,7 @@ import userRoutes from './routes/user.routes.js';
 import uploadRoutes from './routes/upload.routes.js';
 import chatRoutes from './routes/chat.routes.js';
 import notificationRoutes from './routes/notification.routes.js';
+import productRoutes from './routes/product.routes.js';
 import {
   wowRouter,
   convinceRouter,
@@ -51,6 +52,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/uploads', uploadRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/products', productRoutes);
 app.use('/api/wow-offers', wowRouter);
 app.use('/api/convince', convinceRouter);
 app.use('/api/claimable', claimableRouter);

@@ -1,0 +1,304 @@
+[
+  {
+    "slug": "milkimom",
+    "name": "Milkimom",
+    "tagline": "Everyday maternal care wellness blend",
+    "category": "Maternal Wellness",
+    "priceBdt": 1450,
+    "imageFile": "/products/milkimom.webp",
+    "thumbnailFile": "/products/thumbnails/milkimom.webp",
+    "accentColor": "#2563EB",
+    "overview": "Milkimom is a thoughtfully curated daily wellness canister designed for new mothers seeking convenient, structured nutrition routines. Use only approved brand talking points and avoid making medical claims.",
+    "targetAudience": [
+      "New mothers in urban & suburban parenting groups",
+      "Families preparing postpartum home care routines",
+      "Caregivers looking for organized daily nutrition packs"
+    ],
+    "benefits": [
+      "Simple once-a-day scoop routine with mild natural flavor",
+      "Clean-label botanical & pantry-inspired formulation",
+      "Resealable matte canister with clear usage guide",
+      "Dedicated customer onboarding support after delivery"
+    ],
+    "faqs": [
+      {
+        "question": "How should SMMs describe Milkimom to interested parents?",
+        "answer": "Present Milkimom as a supportive daily wellness and nutrition routine product. Always direct any specific health or clinical questions to the customer’s qualified healthcare professional."
+      },
+      {
+        "question": "What is included in a standard delivery pack?",
+        "answer": "Each pack contains one sealed 450g canister, a measuring scoop, and a printed routine leaflet with storage instructions."
+      },
+      {
+        "question": "How long does nationwide delivery usually take?",
+        "answer": "Inside Dhaka delivery typically arrives within 24–48 hours; outside Dhaka delivery takes 2–4 business days via partner couriers."
+      }
+    ],
+    "scripts": [
+      {
+        "title": "Warm Comment Follow-up",
+        "channel": "Comment",
+        "content": "Assalamu Alaikum! Thank you for sharing your routine question. Many new moms in our community appreciate structured daily wellness blends like Milkimom. Would you like me to share the product overview and pack price in your inbox?"
+      },
+      {
+        "title": "Inbox Product Introduction",
+        "channel": "Inbox",
+        "content": "Hello! Here is the quick summary for Milkimom (৳1,450 per canister): designed as an easy daily wellness routine pack for busy new moms. Let me know if you would like delivery details or our FAQ sheet—and please check with your doctor for personal dietary guidance."
+      }
+    ],
+    "trainingVideos": [
+      {
+        "title": "Milkimom Brand Guidelines & Ethical Outreach",
+        "duration": "06:45",
+        "instructor": "Nusrat Jahan",
+        "summary": "Learn how to answer common questions accurately, follow platform etiquette, and submit verified conversion evidence."
+      },
+      {
+        "title": "Handling Price & Delivery Questions in Inbox",
+        "duration": "04:20",
+        "instructor": "Nusrat Jahan",
+        "summary": "Step-by-step walkthrough of respectful inbox conversations that build trust without pressure."
+      }
+    ],
+    "materials": [
+      {
+        "title": "Milkimom Approved Visual Pack",
+        "format": "TXT / Guide Kit",
+        "size": "2.4 MB",
+        "description": "Official caption templates, aspect-ratio post specs, and brand checklist."
+      },
+      {
+        "title": "Customer FAQ Quick Reference",
+        "format": "Reference Sheet",
+        "size": "840 KB",
+        "description": "Pre-approved answers for packaging, storage, and courier timelines."
+      }
+    ],
+    "sortOrder": 0
+  },
+  {
+    "slug": "milkready",
+    "name": "MilkReady",
+    "tagline": "Pre-arrival daily preparation sachet kit",
+    "category": "Preparation Kit",
+    "priceBdt": 1350,
+    "imageFile": "/products/milkready.png",
+    "thumbnailFile": "/products/thumbnails/milkready.webp",
+    "accentColor": "#6366F1",
+    "overview": "MilkReady comes in neatly portioned single-serve sachets crafted for expecting mothers organizing their final-trimester lifestyle and pantry essentials. Stick to approved brand descriptions only.",
+    "targetAudience": [
+      "Expecting mothers preparing their hospital & home bags",
+      "First-time parents active in pregnancy planning groups",
+      "Gift buyers looking for practical baby-shower wellness boxes"
+    ],
+    "benefits": [
+      "Pre-measured single-serve sachets for effortless travel or home use",
+      "Gift-ready cobalt and pearl presentation box",
+      "Clear daily routine tracker card included inside"
+    ],
+    "faqs": [
+      {
+        "question": "How many sachets are inside one MilkReady box?",
+        "answer": "Every standard MilkReady box contains 30 individual sachets organized for a full monthly routine."
+      },
+      {
+        "question": "Can customers order MilkReady as a gift box?",
+        "answer": "Yes, the box comes in protective minimalist packaging suitable for gifting without extra wrapping."
+      }
+    ],
+    "scripts": [
+      {
+        "title": "Planning Checklist Reply",
+        "channel": "Comment",
+        "content": "Wishing you a smooth preparation journey! If you are organizing your home wellness essentials, MilkReady comes in 30 convenient single-serve sachets. Happy to share the product leaflet in inbox if helpful!"
+      },
+      {
+        "title": "Inbox Sachet Pack Walkthrough",
+        "channel": "Inbox",
+        "content": "Hi! MilkReady is priced at ৳1,350 for a 30-sachet box. It is designed for simple daily preparation routines with zero messy measuring. For any personal dietary questions, we always recommend confirming with your physician."
+      }
+    ],
+    "trainingVideos": [
+      {
+        "title": "Introducing MilkReady in Expecting Mom Groups",
+        "duration": "05:30",
+        "instructor": "Nusrat Jahan",
+        "summary": "Best practices for helpful, non-intrusive community engagement."
+      }
+    ],
+    "materials": [
+      {
+        "title": "MilkReady Sachet Carousel Copy",
+        "format": "Campaign Kit",
+        "size": "1.9 MB",
+        "description": "Ready-to-use copy variations and approved talking points."
+      }
+    ],
+    "sortOrder": 1
+  },
+  {
+    "slug": "smoothflow",
+    "name": "SmoothFlow",
+    "tagline": "Gentle daily botanical hydration elixir",
+    "category": "Botanical Care",
+    "priceBdt": 1290,
+    "imageFile": "/products/smoothflow.png",
+    "thumbnailFile": "/products/thumbnails/smoothflow.webp",
+    "accentColor": "#3B82F6",
+    "overview": "SmoothFlow is a refreshing botanical wellness blend housed in a frosted glass bottle, crafted for comfort-focused daily hydration habits. Always follow approved communication guidelines.",
+    "targetAudience": [
+      "Mothers looking for gentle, caffeine-free daily drink routines",
+      "Wellness-minded members in natural lifestyle communities",
+      "Returning brand customers expanding their routine"
+    ],
+    "benefits": [
+      "Light, soothing herbal aroma and smooth taste profile",
+      "Frosted glass bottle preserves botanical freshness",
+      "Pairs easily with morning or evening hydration habits"
+    ],
+    "faqs": [
+      {
+        "question": "How is SmoothFlow typically prepared?",
+        "answer": "Follow the simple serving instruction printed on the bottle label using warm or room-temperature water."
+      },
+      {
+        "question": "How should the bottle be stored?",
+        "answer": "Store tightly sealed in a cool, dry place away from direct sunlight."
+      }
+    ],
+    "scripts": [
+      {
+        "title": "Hydration Routine Comment",
+        "channel": "Comment",
+        "content": "Keeping up with daily hydration makes such a difference! Many members enjoy our gentle botanical blend SmoothFlow as part of their evening routine. Feel free to reply if you want the details!"
+      }
+    ],
+    "trainingVideos": [
+      {
+        "title": "SmoothFlow Positioning & Customer Stories",
+        "duration": "05:10",
+        "instructor": "Nusrat Jahan",
+        "summary": "How to share authentic lifestyle positioning without making health claims."
+      }
+    ],
+    "materials": [
+      {
+        "title": "SmoothFlow Story & Post Captions",
+        "format": "Caption Pack",
+        "size": "1.2 MB",
+        "description": "Approved text snippets and FAQ checklist for SmoothFlow."
+      }
+    ],
+    "sortOrder": 2
+  },
+  {
+    "slug": "stableflow",
+    "name": "StableFlow",
+    "tagline": "Consistent daily rhythm wellness capsules",
+    "category": "Daily Rhythm",
+    "priceBdt": 1550,
+    "imageFile": "/products/stableflow.webp",
+    "thumbnailFile": "/products/thumbnails/stableflow.webp",
+    "accentColor": "#8B5CF6",
+    "overview": "StableFlow is formulated for busy schedules, offering an easy-to-track 60-capsule monthly bottle for mothers who value consistency and simplicity in their everyday wellness plan.",
+    "targetAudience": [
+      "Working mothers balancing office and family routines",
+      "Busy parents seeking quick, travel-friendly capsule formats",
+      "Customers who prefer structured monthly wellness refills"
+    ],
+    "benefits": [
+      "60 easy-to-carry capsules per matte navy protective bottle",
+      "Designed for consistent morning and evening routines",
+      "Zero prep time required for working schedules"
+    ],
+    "faqs": [
+      {
+        "question": "How long does one StableFlow bottle last?",
+        "answer": "Each bottle contains 60 capsules intended to align with a standard 30-day routine as listed on the packaging."
+      },
+      {
+        "question": "Can I pair StableFlow info with Milkimom info?",
+        "answer": "Yes, share clear format differences (capsule convenience vs. canister blend) and let the customer decide with their healthcare advisor."
+      }
+    ],
+    "scripts": [
+      {
+        "title": "Working Mom Convenience Pitch",
+        "channel": "Inbox",
+        "content": "Hello! If you are looking for a quick, no-prep format for busy workdays, StableFlow (৳1,550 · 60 capsules) is our most portable monthly option. I can share the label overview whenever you have a moment."
+      }
+    ],
+    "trainingVideos": [
+      {
+        "title": "Engaging Working Moms Respectfully",
+        "duration": "06:05",
+        "instructor": "Nusrat Jahan",
+        "summary": "Concise messaging frameworks tailored for time-pressed professionals."
+      }
+    ],
+    "materials": [
+      {
+        "title": "StableFlow Comparison Sheet",
+        "format": "Product Brief",
+        "size": "1.5 MB",
+        "description": "Packaging format guide comparing capsule vs. sachet routines."
+      }
+    ],
+    "sortOrder": 3
+  },
+  {
+    "slug": "milkoff",
+    "name": "MilkOff",
+    "tagline": "Calm transition loose-leaf botanical blend",
+    "category": "Transition Care",
+    "priceBdt": 1190,
+    "imageFile": "/products/milkoff.webp",
+    "thumbnailFile": "/products/thumbnails/milkoff.webp",
+    "accentColor": "#10B981",
+    "overview": "MilkOff is a calming loose-leaf herbal blend created for mothers navigating the gentle transition phase as their toddler grows. Present empathetically and never make clinical promises.",
+    "targetAudience": [
+      "Mothers of toddlers planning a gradual routine transition",
+      "Members in toddler parenting & weaning support communities",
+      "Herbal tea enthusiasts seeking soothing caffeine-free blends"
+    ],
+    "benefits": [
+      "Aromatic whole-leaf botanical blend in an airtight glass jar",
+      "Soothing tea ritual that encourages restful moments",
+      "Includes step-by-step steeping guide on the label"
+    ],
+    "faqs": [
+      {
+        "question": "How is MilkOff enjoyed?",
+        "answer": "Steep the recommended spoonful of loose-leaf botanicals in hot water for 4–5 minutes according to the jar label."
+      },
+      {
+        "question": "What tone should SMMs use in transition discussions?",
+        "answer": "Always lead with empathy and patience. Every family’s timeline is personal; keep communication supportive and informative."
+      }
+    ],
+    "scripts": [
+      {
+        "title": "Empathetic Transition Comment",
+        "channel": "Comment",
+        "content": "Every toddler transition happens at its own pace—you are doing great! If you enjoy calming herbal teas during this stage, our MilkOff botanical blend is a lovely daily ritual. Let me know if you want the details."
+      }
+    ],
+    "trainingVideos": [
+      {
+        "title": "Empathetic Conversations for Transition Products",
+        "duration": "05:50",
+        "instructor": "Nusrat Jahan",
+        "summary": "Communication guidelines for toddler-stage parenting communities."
+      }
+    ],
+    "materials": [
+      {
+        "title": "MilkOff Herbal Ritual Guide",
+        "format": "PDF Summary",
+        "size": "1.1 MB",
+        "description": "Steeping directions, aroma notes, and approved Q&A."
+      }
+    ],
+    "sortOrder": 4
+  }
+]
