@@ -1,7 +1,9 @@
 import mongoose from 'mongoose';
 
-/** Same values as the client's `CommunicationChannel`. */
-export const SCRIPT_CHANNELS = ['Inbox', 'Comment', 'Both'];
+/** Standard script types. Admins and managers can also use their own (any short label). */
+export const DEFAULT_SCRIPT_TYPES = ['Post', 'Comment', 'Comment Reply', 'Inbox Reply'];
+export const MAX_SCRIPTS_PER_PRODUCT = 60;
+export const MAX_COMPETITORS_PER_PRODUCT = 30;
 
 /** Cloudinary image reference. `publicId` is kept so a replaced image can be deleted. */
 const imageSchema = new mongoose.Schema(
@@ -22,7 +24,8 @@ const faqSchema = new mongoose.Schema(
 
 const scriptSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true, maxlength: 120 },
-  channel: { type: String, enum: SCRIPT_CHANNELS, default: 'Inbox' },
+  /** Where the script is used: Post, Comment, Comment Reply, Inbox Reply, or a custom type. */
+  type: { type: String, required: true, trim: true, maxlength: 40, default: 'Post' },
   content: { type: String, required: true, trim: true, maxlength: 3000 },
 });
 
@@ -38,6 +41,27 @@ const materialSchema = new mongoose.Schema({
   format: { type: String, trim: true, maxlength: 60, default: '' },
   size: { type: String, trim: true, maxlength: 30, default: '' },
   description: { type: String, trim: true, maxlength: 1000, default: '' },
+});
+
+/** A competing brand promoters should know about (added by admins and managers). */
+const competitorSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 120 },
+    image: { type: imageSchema, default: () => ({}) },
+    facebookUrl: { type: String, trim: true, maxlength: 600, default: '' },
+    websiteUrl: { type: String, trim: true, maxlength: 600, default: '' },
+    details: { type: String, trim: true, maxlength: 3000, default: '' },
+  },
+  { timestamps: true }
+);
+competitorSchema.set('toJSON', {
+  transform(_doc, ret) {
+    ret.id = ret._id.toString();
+    ret.imageUrl = ret.image?.url || '';
+    delete ret._id;
+    delete ret.image;
+    return ret;
+  },
 });
 
 function subdocToJSON(_doc, ret) {
@@ -76,6 +100,7 @@ const productSchema = new mongoose.Schema(
     scripts: { type: [scriptSchema], default: [] },
     trainingVideos: { type: [videoSchema], default: [] },
     materials: { type: [materialSchema], default: [] },
+    competitors: { type: [competitorSchema], default: [] },
     sortOrder: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true, index: true },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

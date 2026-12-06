@@ -37,12 +37,12 @@
     "scripts": [
       {
         "title": "Warm Comment Follow-up",
-        "channel": "Comment",
+        "type": "Comment Reply",
         "content": "Assalamu Alaikum! Thank you for sharing your routine question. Many new moms in our community appreciate structured daily wellness blends like Milkimom. Would you like me to share the product overview and pack price in your inbox?"
       },
       {
         "title": "Inbox Product Introduction",
-        "channel": "Inbox",
+        "type": "Inbox Reply",
         "content": "Hello! Here is the quick summary for Milkimom (৳1,450 per canister): designed as an easy daily wellness routine pack for busy new moms. Let me know if you would like delivery details or our FAQ sheet—and please check with your doctor for personal dietary guidance."
       }
     ],
@@ -109,12 +109,12 @@
     "scripts": [
       {
         "title": "Planning Checklist Reply",
-        "channel": "Comment",
+        "type": "Comment Reply",
         "content": "Wishing you a smooth preparation journey! If you are organizing your home wellness essentials, MilkReady comes in 30 convenient single-serve sachets. Happy to share the product leaflet in inbox if helpful!"
       },
       {
         "title": "Inbox Sachet Pack Walkthrough",
-        "channel": "Inbox",
+        "type": "Inbox Reply",
         "content": "Hi! MilkReady is priced at ৳1,350 for a 30-sachet box. It is designed for simple daily preparation routines with zero messy measuring. For any personal dietary questions, we always recommend confirming with your physician."
       }
     ],
@@ -169,7 +169,7 @@
     "scripts": [
       {
         "title": "Hydration Routine Comment",
-        "channel": "Comment",
+        "type": "Comment",
         "content": "Keeping up with daily hydration makes such a difference! Many members enjoy our gentle botanical blend SmoothFlow as part of their evening routine. Feel free to reply if you want the details!"
       }
     ],
@@ -224,7 +224,7 @@
     "scripts": [
       {
         "title": "Working Mom Convenience Pitch",
-        "channel": "Inbox",
+        "type": "Inbox Reply",
         "content": "Hello! If you are looking for a quick, no-prep format for busy workdays, StableFlow (৳1,550 · 60 capsules) is our most portable monthly option. I can share the label overview whenever you have a moment."
       }
     ],
@@ -279,7 +279,7 @@
     "scripts": [
       {
         "title": "Empathetic Transition Comment",
-        "channel": "Comment",
+        "type": "Comment",
         "content": "Every toddler transition happens at its own pace—you are doing great! If you enjoy calming herbal teas during this stage, our MilkOff botanical blend is a lovely daily ritual. Let me know if you want the details."
       }
     ],

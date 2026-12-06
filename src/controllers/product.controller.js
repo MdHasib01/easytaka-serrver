@@ -1,4 +1,5 @@
-import { Product, SCRIPT_CHANNELS } from '../models/Product.js';
+import mongoose from 'mongoose';
+import { Product, MAX_SCRIPTS_PER_PRODUCT, MAX_COMPETITORS_PER_PRODUCT } from '../models/Product.js';
 import { ApiError } from '../utils/ApiError.js';
 import { money, requireStr, str } from '../utils/rewardInput.js';
 import { destroyImage, uploadBuffer } from '../utils/cloudinaryUpload.js';
@@ -75,11 +76,16 @@ function readProductBody(body, partial) {
     });
   }
   if (has('scripts')) {
-    out.scripts = objectList(body.scripts, 'Script', {
-      title: { max: 120, required: true },
-      channel: { max: 40 },
-      content: { max: 3000, required: true },
-    }).map((s) => ({ ...s, channel: SCRIPT_CHANNELS.includes(s.channel) ? s.channel : 'Inbox' }));
+    out.scripts = objectList(
+      body.scripts,
+      'Script',
+      {
+        title: { max: 120, required: true },
+        type: { max: 40, required: true },
+        content: { max: 3000, required: true },
+      },
+      { maxItems: MAX_SCRIPTS_PER_PRODUCT }
+    ).map((sc) => ({ ...sc, type: normalizeScriptType(sc.type) }));
   }
   if (has('trainingVideos')) {
     out.trainingVideos = objectList(body.trainingVideos, 'Training video', {
@@ -104,6 +110,30 @@ function readProductBody(body, partial) {
   }
   if (has('isActive')) out.isActive = Boolean(body.isActive);
   return out;
+}
+
+/** "inbox reply" → "Inbox Reply"; collapses spaces so the same type isn't listed twice. */
+function normalizeScriptType(value) {
+  return str(value, 40)
+    .replace(/\s+/g, ' ')
+    .replace(/(^|\s)\S/g, (ch) => ch.toUpperCase());
+}
+
+function readScriptBody(body, partial) {
+  const out = {};
+  if (!partial || body.title !== undefined) out.title = requireStr(body.title, 'Script title', 120);
+  if (!partial || body.type !== undefined) {
+    out.type = normalizeScriptType(body.type);
+    if (!out.type) throw ApiError.badRequest('Script type is required');
+  }
+  if (!partial || body.content !== undefined) out.content = requireStr(body.content, 'Script text', 3000);
+  return out;
+}
+
+function findScript(product, scriptId) {
+  const script = mongoose.isValidObjectId(scriptId) ? product.scripts.id(scriptId) : null;
+  if (!script) throw ApiError.notFound('Script not found');
+  return script;
 }
 
 const announce = (slug) => emitToMembers('products:changed', { slug, at: Date.now() });
@@ -171,6 +201,129 @@ export async function removeProductThumbnail(req, res) {
   product.thumbnail = { url: '', publicId: '' };
   await product.save();
   if (previous) await destroyImage(previous);
+  announce(product.slug);
+  res.json({ success: true, product });
+}
+
+// ── Scripts (admins & managers) ─────────────────────────────────────────────
+
+// POST /api/products/:slug/scripts — { title, type, content }
+export async function addScript(req, res) {
+  const product = await findBySlug(req);
+  if (product.scripts.length >= MAX_SCRIPTS_PER_PRODUCT) {
+    throw ApiError.badRequest(`A product can have at most ${MAX_SCRIPTS_PER_PRODUCT} scripts`);
+  }
+  product.scripts.push(readScriptBody(req.body ?? {}, false));
+  await product.save();
+  announce(product.slug);
+  res.status(201).json({ success: true, product });
+}
+
+// PATCH /api/products/:slug/scripts/:scriptId — any of { title, type, content }
+export async function updateScript(req, res) {
+  const product = await findBySlug(req);
+  findScript(product, req.params.scriptId).set(readScriptBody(req.body ?? {}, true));
+  await product.save();
+  announce(product.slug);
+  res.json({ success: true, product });
+}
+
+// DELETE /api/products/:slug/scripts/:scriptId
+export async function deleteScript(req, res) {
+  const product = await findBySlug(req);
+  findScript(product, req.params.scriptId).deleteOne();
+  await product.save();
+  announce(product.slug);
+  res.json({ success: true, product });
+}
+
+// ── Competitors (admins & managers) ─────────────────────────────────────────
+
+/** Accepts "facebook.com/brand" as well as full links; only http(s) is allowed. */
+function linkOrEmpty(value, label) {
+  let s = str(value, 600);
+  if (!s) return '';
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = `https://${s.replace(/^\/+/, '')}`;
+  let url;
+  try {
+    url = new URL(s);
+  } catch {
+    throw ApiError.badRequest(`${label} is not a valid link`);
+  }
+  if (!['http:', 'https:'].includes(url.protocol) || !url.hostname.includes('.')) {
+    throw ApiError.badRequest(`${label} must be a web link (https://…)`);
+  }
+  return url.toString();
+}
+
+function readCompetitorBody(body) {
+  return {
+    name: requireStr(body.name, 'Competitor name', 120),
+    facebookUrl: linkOrEmpty(body.facebookUrl, 'Facebook page'),
+    websiteUrl: linkOrEmpty(body.websiteUrl, 'Website'),
+    details: str(body.details, 3000),
+  };
+}
+
+function findCompetitor(product, competitorId) {
+  const competitor = mongoose.isValidObjectId(competitorId) ? product.competitors.id(competitorId) : null;
+  if (!competitor) throw ApiError.notFound('Competitor not found');
+  return competitor;
+}
+
+const competitorFolder = (product) => `products/${product.slug}/competitors`;
+
+// POST /api/products/:slug/competitors — multipart: name, facebookUrl?, websiteUrl?, details?, image?
+export async function addCompetitor(req, res) {
+  const product = await findBySlug(req);
+  if (product.competitors.length >= MAX_COMPETITORS_PER_PRODUCT) {
+    throw ApiError.badRequest(`A product can have at most ${MAX_COMPETITORS_PER_PRODUCT} competitors`);
+  }
+  const data = readCompetitorBody(req.body ?? {});
+  if (req.file) {
+    const img = await uploadBuffer(req.file.buffer, competitorFolder(product));
+    data.image = { url: img.url, publicId: img.publicId };
+  }
+  product.competitors.push(data);
+  try {
+    await product.save();
+  } catch (err) {
+    if (data.image) await destroyImage(data.image.publicId);
+    throw err;
+  }
+  announce(product.slug);
+  res.status(201).json({ success: true, product });
+}
+
+// PATCH /api/products/:slug/competitors/:competitorId — same fields (all replaced); removeImage=1 drops the logo
+export async function updateCompetitor(req, res) {
+  const product = await findBySlug(req);
+  const competitor = findCompetitor(product, req.params.competitorId);
+  const data = readCompetitorBody(req.body ?? {});
+  const previous = competitor.image?.publicId;
+
+  if (req.file) {
+    const img = await uploadBuffer(req.file.buffer, competitorFolder(product));
+    data.image = { url: img.url, publicId: img.publicId };
+  } else if (req.body?.removeImage === '1' || req.body?.removeImage === true) {
+    data.image = { url: '', publicId: '' };
+  }
+  competitor.set(data);
+  await product.save();
+  if (data.image && previous && previous !== data.image.publicId) await destroyImage(previous);
+
+  announce(product.slug);
+  res.json({ success: true, product });
+}
+
+// DELETE /api/products/:slug/competitors/:competitorId
+export async function deleteCompetitor(req, res) {
+  const product = await findBySlug(req);
+  const competitor = findCompetitor(product, req.params.competitorId);
+  const publicId = competitor.image?.publicId;
+  competitor.deleteOne();
+  await product.save();
+  if (publicId) await destroyImage(publicId);
   announce(product.slug);
   res.json({ success: true, product });
 }
