@@ -2,6 +2,8 @@ import { Server } from 'socket.io';
 import mongoose from 'mongoose';
 import { env } from '../config/env.js';
 import { User } from '../models/User.js';
+import { ChatChannel } from '../models/ChatChannel.js';
+import { canRead } from '../services/chat.service.js';
 import { AUTH_COOKIE, verifyToken } from '../utils/token.js';
 
 /**
@@ -9,8 +11,12 @@ import { AUTH_COOKIE, verifyToken } from '../utils/token.js';
  *
  * Rooms:
  *   user:<id>  every socket of one user (all their tabs/devices) — notifications, read-state sync
- *   members    every authenticated socket — chat messages, reactions, pins, typing
+ *   members    every authenticated socket — public channel messages, reactions, pins, typing
  *   staff      managers & admins — approval queue changes
+ *   admins     admins — they can read every group chat
+ *
+ * Group and direct chats are private: their events go to each member's user room
+ * (and, for groups, the admins room) — see emitToConversation.
  *
  * Writes go through the REST API; controllers call the emit helpers below after saving.
  * Sockets only send ephemeral signals (typing), never persisted data.
@@ -20,6 +26,7 @@ let io = null;
 
 const MEMBERS_ROOM = 'members';
 const STAFF_ROOM = 'staff';
+const ADMINS_ROOM = 'admins';
 const STAFF_ROLES = ['manager', 'admin'];
 const userRoom = (userId) => `user:${userId}`;
 
@@ -76,16 +83,23 @@ export function initSocket(httpServer) {
     socket.join(userRoom(me.id));
     socket.join(MEMBERS_ROOM);
     if (STAFF_ROLES.includes(me.role)) socket.join(STAFF_ROOM);
+    if (me.role === 'admin') socket.join(ADMINS_ROOM);
 
-    // Ephemeral typing signal, relayed to everyone else. Throttled client-side.
-    socket.on('chat:typing', (payload) => {
+    // Ephemeral typing signal, relayed to the conversation's other readers. Throttled client-side.
+    socket.on('chat:typing', async (payload) => {
       const channelId = payload?.channelId;
       if (typeof channelId !== 'string' || !mongoose.isValidObjectId(channelId)) return;
-      socket.to(MEMBERS_ROOM).emit('chat:typing', {
-        channelId,
-        isTyping: payload.isTyping !== false,
-        user: { id: me.id, fullName: me.fullName },
-      });
+      try {
+        const conversation = await ChatChannel.findById(channelId).select('type members');
+        if (!conversation || !canRead(conversation, me)) return;
+        socket.to(conversationRooms(conversation)).emit('chat:typing', {
+          channelId,
+          isTyping: payload.isTyping !== false,
+          user: { id: me.id, fullName: me.fullName },
+        });
+      } catch {
+        // A dropped typing signal is harmless.
+      }
     });
   });
 
@@ -98,6 +112,23 @@ export function emitToUser(userId, event, payload) {
 
 export function emitToMembers(event, payload) {
   io?.to(MEMBERS_ROOM).emit(event, payload);
+}
+
+/** Rooms that may read a conversation (`type` and `members` are enough). */
+function conversationRooms(conversation, extraUserIds = []) {
+  if (!conversation.type || conversation.type === 'channel') return [MEMBERS_ROOM];
+  const ids = new Set([...(conversation.members ?? []), ...extraUserIds].map((m) => String(m?._id ?? m)));
+  const rooms = [...ids].map(userRoom);
+  if (conversation.type === 'group') rooms.push(ADMINS_ROOM);
+  return rooms;
+}
+
+/**
+ * Emit a chat event to everyone allowed to read the conversation.
+ * `extraUserIds` also reach people who just lost access (e.g. removed from a group).
+ */
+export function emitToConversation(conversation, event, payload, extraUserIds = []) {
+  io?.to(conversationRooms(conversation, extraUserIds)).emit(event, payload);
 }
 
 /** Managers & admins (approvers). */

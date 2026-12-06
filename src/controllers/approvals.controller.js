@@ -14,7 +14,8 @@ import {
 } from '../services/claimable.service.js';
 import { notifyUser } from '../services/notification.service.js';
 
-const USER_FIELDS = 'fullName avatar mobile';
+/** Submitter details approvers see on each queue item. */
+const USER_FIELDS = 'fullName avatar mobile email role createdAt';
 const fmt = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
 async function buildStats(includePayouts) {

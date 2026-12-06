@@ -13,6 +13,15 @@ export const screenshotSchema = new mongoose.Schema(
   { _id: false }
 );
 
+function submitterExtras(v) {
+  return {
+    ...(v.mobile ? { mobile: v.mobile } : {}),
+    ...(v.email ? { email: v.email } : {}),
+    ...(v.role ? { role: v.role } : {}),
+    ...(v.createdAt ? { joinedAt: new Date(v.createdAt).toISOString() } : {}),
+  };
+}
+
 /** toJSON transform shared by the reward models: string ids, populated refs flattened. */
 export function rewardToJSON(_doc, ret) {
   ret.id = ret._id.toString();
@@ -28,6 +37,8 @@ export function rewardToJSON(_doc, ret) {
         fullName: v.fullName ?? '',
         avatarUrl: v.avatar?.url ?? '',
         ...(v.title !== undefined ? { title: v.title } : {}),
+        // Submitter details, present only where the query populated them (approver queue).
+        ...(key === 'user' ? submitterExtras(v) : {}),
       };
     } else if (v) {
       ret[key] = v.toString();

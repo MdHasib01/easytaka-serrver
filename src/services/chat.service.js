@@ -42,14 +42,149 @@ export const DEFAULT_CHANNELS = [
 
 /** Idempotent: creates any missing default channel, never overwrites edits. */
 export async function ensureDefaultChannels() {
+  // Channels created before groups/direct chats existed have no type.
+  await ChatChannel.updateMany({ type: { $exists: false } }, { $set: { type: 'channel' } });
+
   await ChatChannel.bulkWrite(
     DEFAULT_CHANNELS.map((ch, i) => ({
       updateOne: {
         filter: { slug: ch.slug },
-        update: { $setOnInsert: { ...ch, sortOrder: i } },
+        update: { $setOnInsert: { ...ch, type: 'channel', sortOrder: i } },
         upsert: true,
       },
     }))
+  );
+
+  await backfillLastMessages();
+}
+
+/** Conversations with messages but no stored preview (created before previews existed). */
+async function backfillLastMessages() {
+  const missing = await ChatChannel.find({ lastMessageAt: { $exists: false } }).select('_id');
+  for (const ch of missing) {
+    const latest = await ChatMessage.findOne({ channel: ch._id })
+      .sort({ _id: -1 })
+      .populate({ path: 'sender', select: 'fullName' });
+    if (latest) await setLastMessage(ch._id, latest, latest.sender);
+  }
+}
+
+// ── Access rules ─────────────────────────────────────────────────────────────
+
+export const TRAINER_ROLES = ['manager', 'admin'];
+
+const idOf = (v) => (v?._id ?? v).toString();
+
+export const isAppAdmin = (user) => user?.role === 'admin';
+const isTrainer = (user) => TRAINER_ROLES.includes(user?.role);
+
+export function isMember(conversation, userId) {
+  const id = String(userId);
+  return (conversation.members ?? []).some((m) => idOf(m) === id);
+}
+
+function isGroupAdmin(conversation, userId) {
+  const id = String(userId);
+  return (conversation.admins ?? []).some((m) => idOf(m) === id);
+}
+
+/** `user` needs `_id` (or `id`) and `role`. */
+export function canRead(conversation, user) {
+  const userId = user._id ?? user.id;
+  if (conversation.type === 'group') return isAppAdmin(user) || isMember(conversation, userId);
+  if (conversation.type === 'direct') return isMember(conversation, userId);
+  return true;
+}
+
+export function permissionsFor(conversation, user) {
+  const userId = user._id ?? user.id;
+  const read = canRead(conversation, user);
+  if (conversation.type === 'group') {
+    const manage = isAppAdmin(user) || isGroupAdmin(conversation, userId);
+    return {
+      canPost: read,
+      canManage: manage,
+      canPin: manage || isTrainer(user),
+      // App admins are members of every group, so they don't leave.
+      canLeave: isMember(conversation, userId) && !isAppAdmin(user),
+    };
+  }
+  if (conversation.type === 'direct') {
+    return { canPost: read, canManage: false, canPin: read, canLeave: false };
+  }
+  return {
+    canPost: !conversation.isAnnouncement || isTrainer(user),
+    canManage: false,
+    canPin: isTrainer(user),
+    canLeave: false,
+  };
+}
+
+// ── Serialization ────────────────────────────────────────────────────────────
+
+export const MEMBER_SELECT = 'fullName role avatar isActive';
+
+export function serializeUser(user) {
+  if (!user || !user._id) return { id: '', fullName: 'Deleted user', role: 'promoter', avatarUrl: '' };
+  return {
+    id: user._id.toString(),
+    fullName: user.fullName?.trim() || 'EasyTaka Member',
+    role: user.role,
+    avatarUrl: user.avatar?.url || '',
+  };
+}
+
+/** One conversation as `viewer` sees it. Expects `members` populated with MEMBER_SELECT. */
+export function serializeConversation(conversation, viewer, unreadCount = 0) {
+  const viewerId = String(viewer._id ?? viewer.id);
+  const members = conversation.type === 'channel' ? [] : (conversation.members ?? []).map(serializeUser);
+  const peer =
+    conversation.type === 'direct'
+      ? members.find((m) => m.id !== viewerId) ?? { id: '', fullName: 'Deleted user', role: 'promoter', avatarUrl: '' }
+      : null;
+  const last = conversation.lastMessage?.at ? conversation.lastMessage : null;
+
+  return {
+    id: conversation._id.toString(),
+    type: conversation.type || 'channel',
+    slug: conversation.slug,
+    name: peer ? peer.fullName : conversation.name,
+    description: conversation.description || '',
+    productId: conversation.productId || '',
+    isAnnouncement: !!conversation.isAnnouncement,
+    members,
+    adminIds: (conversation.admins ?? []).map(idOf),
+    createdBy: conversation.createdBy ? idOf(conversation.createdBy) : null,
+    peer,
+    lastMessage: last
+      ? {
+          text: last.text,
+          senderId: last.senderId ? last.senderId.toString() : '',
+          senderName: last.senderName,
+          at: last.at.toISOString(),
+        }
+      : null,
+    createdAt: conversation.createdAt?.toISOString() ?? null,
+    unreadCount,
+    permissions: permissionsFor(conversation, viewer),
+  };
+}
+
+/** Store the list preview for a conversation. */
+export async function setLastMessage(conversationId, message, sender) {
+  await ChatChannel.updateOne(
+    { _id: conversationId },
+    {
+      $set: {
+        lastMessage: {
+          text: message.text || '📷 Photo',
+          senderId: sender?._id,
+          senderName: sender?.fullName?.trim() || 'EasyTaka Member',
+          at: message.createdAt,
+        },
+        lastMessageAt: message.createdAt,
+      },
+    }
   );
 }
 
