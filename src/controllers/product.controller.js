@@ -1,11 +1,12 @@
 import mongoose from 'mongoose';
 import { Product, MAX_SCRIPTS_PER_PRODUCT, MAX_COMPETITORS_PER_PRODUCT } from '../models/Product.js';
 import { ApiError } from '../utils/ApiError.js';
+import { isAdminRole } from '../models/User.js';
 import { money, requireStr, str } from '../utils/rewardInput.js';
 import { destroyImage, uploadBuffer } from '../utils/cloudinaryUpload.js';
 import { emitToMembers } from '../realtime/socket.js';
 
-const isAdmin = (req) => req.user.role === 'admin';
+const isAdmin = (req) => isAdminRole(req.user.role);
 const IMAGE_KINDS = ['image', 'thumbnail'];
 
 function slugify(value) {

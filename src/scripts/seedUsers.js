@@ -6,6 +6,7 @@ import { User, normalizeMobile } from '../models/User.js';
 const DEFAULT_PASSWORD = 'password@1234';
 
 const SEED_USERS = [
+  { fullName: 'EasyTaka Super Admin', email: 'superadmin@easytaka.com', mobile: '01600000000', role: 'superadmin' },
   { fullName: 'EasyTaka Admin', email: 'admin@easytaka.com', mobile: '01700000000', role: 'admin' },
   { fullName: 'Second Admin', email: 'admin2@easytaka.com', mobile: '01700000001', role: 'admin' },
   { fullName: 'Rahim Manager', email: 'manager1@easytaka.com', mobile: '01711000001', role: 'manager' },

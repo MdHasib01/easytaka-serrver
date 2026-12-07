@@ -27,7 +27,7 @@ let io = null;
 const MEMBERS_ROOM = 'members';
 const STAFF_ROOM = 'staff';
 const ADMINS_ROOM = 'admins';
-const STAFF_ROLES = ['manager', 'admin'];
+const STAFF_ROLES = ['manager', 'admin', 'superadmin'];
 const userRoom = (userId) => `user:${userId}`;
 
 function readCookie(header, name) {
@@ -83,7 +83,7 @@ export function initSocket(httpServer) {
     socket.join(userRoom(me.id));
     socket.join(MEMBERS_ROOM);
     if (STAFF_ROLES.includes(me.role)) socket.join(STAFF_ROOM);
-    if (me.role === 'admin') socket.join(ADMINS_ROOM);
+    if (me.role === 'admin' || me.role === 'superadmin') socket.join(ADMINS_ROOM);
 
     // Ephemeral typing signal, relayed to the conversation's other readers. Throttled client-side.
     socket.on('chat:typing', async (payload) => {

@@ -12,9 +12,9 @@ const router = Router();
 
 router.use(protect);
 
-router.get('/', authorize('manager', 'admin'), listUsers);
-router.post('/', authorize('admin'), imageUpload.single('avatar'), createUser);
-router.patch('/:id/role', authorize('admin'), updateUserRole);
-router.patch('/:id/status', authorize('admin'), updateUserStatus);
+router.get('/', authorize('manager', 'admin', 'superadmin'), listUsers);
+router.post('/', authorize('admin', 'superadmin'), imageUpload.single('avatar'), createUser);
+router.patch('/:id/role', authorize('admin', 'superadmin'), updateUserRole);
+router.patch('/:id/status', authorize('admin', 'superadmin'), updateUserStatus);
 
 export default router;

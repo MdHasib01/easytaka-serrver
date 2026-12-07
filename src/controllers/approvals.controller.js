@@ -1,4 +1,5 @@
 import { ConvinceSubmission } from '../models/ConvinceSubmission.js';
+import { isAdminRole } from '../models/User.js';
 import { WowOffer } from '../models/WowOffer.js';
 import { WowSubmission } from '../models/WowSubmission.js';
 import { ClaimableTransaction, WithdrawalRequest } from '../models/Claimable.js';
@@ -38,7 +39,7 @@ async function buildStats(includePayouts) {
 
 // GET /api/approvals/queue — open items for approvers (+ payout requests for admins)
 export async function getQueue(req, res) {
-  const admin = req.user.role === 'admin';
+  const admin = isAdminRole(req.user.role);
   const [convince, wow, withdrawals, recentConvince, recentWow, stats] = await Promise.all([
     ConvinceSubmission.find({ status: { $in: OPEN_STATUSES } })
       .sort({ createdAt: 1 })
@@ -76,7 +77,7 @@ export async function getQueue(req, res) {
 
 // GET /api/approvals/stats
 export async function getStats(req, res) {
-  res.json({ success: true, stats: await buildStats(req.user.role === 'admin') });
+  res.json({ success: true, stats: await buildStats(isAdminRole(req.user.role)) });
 }
 
 function readDecision(body) {

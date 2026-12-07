@@ -1,4 +1,4 @@
-import { User } from '../models/User.js';
+import { User, isAdminRole } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
 import { AUTH_COOKIE, verifyToken } from '../utils/token.js';
 
@@ -28,10 +28,12 @@ export async function protect(req, _res, next) {
   next();
 }
 
-/** Restricts a route to the given roles. Use after `protect`. */
+/** Restricts a route to the given roles. Use after `protect`. A super admin passes every 'admin' check. */
 export function authorize(...roles) {
+  const allowsAdmin = roles.includes('admin');
   return (req, _res, next) => {
-    if (!req.user || !roles.includes(req.user.role)) {
+    const role = req.user?.role;
+    if (!role || !(roles.includes(role) || (allowsAdmin && isAdminRole(role)))) {
       throw ApiError.forbidden();
     }
     next();

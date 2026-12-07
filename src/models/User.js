@@ -1,7 +1,10 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
-export const ROLES = ['promoter', 'manager', 'admin'];
+export const ROLES = ['promoter', 'manager', 'admin', 'superadmin'];
+
+/** A super admin can do everything an admin can (plus the super admin extras). */
+export const isAdminRole = (role) => role === 'admin' || role === 'superadmin';
 
 export function normalizeMobile(value) {
   return String(value ?? '').replace(/\D/g, '');

@@ -11,6 +11,7 @@ import chatRoutes from './routes/chat.routes.js';
 import notificationRoutes from './routes/notification.routes.js';
 import productRoutes from './routes/product.routes.js';
 import armyRoutes from './routes/army.routes.js';
+import superadminRoutes from './routes/superadmin.routes.js';
 import {
   wowRouter,
   convinceRouter,
@@ -55,6 +56,7 @@ app.use('/api/chat', chatRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/army', armyRoutes);
+app.use('/api/superadmin', superadminRoutes);
 app.use('/api/wow-offers', wowRouter);
 app.use('/api/convince', convinceRouter);
 app.use('/api/claimable', claimableRouter);

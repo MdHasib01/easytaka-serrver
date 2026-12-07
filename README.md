@@ -8,6 +8,7 @@ Node + Express 5 + Mongoose 9 (MongoDB Atlas), with image uploads to Cloudinary.
 npm install
 cp .env.example .env      # fill in values (already filled locally)
 npm run seed:admin        # creates the first admin from SEED_ADMIN_* in .env
+npm run seed:superadmin   # superadmin@easytaka.com / password@1234 (override with SEED_SUPERADMIN_*)
 npm run dev               # http://localhost:5000 (auto-restarts on change)
 ```
 
@@ -20,6 +21,7 @@ The client (`../client`, `pnpm dev` on port 3000) proxies `/api` to this server.
 | `promoter` | Self sign-up (`POST /api/auth/register`) | Use the app |
 | `manager` | Admin assigns the role | Promoter list, review/verify controls |
 | `admin` | `npm run seed:admin` or admin assigns | Everything: user creation, roles, activation, policy drawer |
+| `superadmin` | `npm run seed:superadmin` or a super admin assigns | Everything an admin can (same app and admin menu), plus: the admin Overview is the team performance dashboard, and user management can **permanently** delete users and assign the super admin role. Admins cannot see, create or change super admins. |
 
 ## Endpoints (`/api`)
 
@@ -31,10 +33,12 @@ The client (`../client`, `pnpm dev` on port 3000) proxies `/api` to this server.
 | POST | `/auth/logout` | any |
 | GET | `/auth/me` | logged in |
 | PATCH | `/auth/me` | logged in: multipart `fullName?, avatar?` |
-| GET | `/users?role=&q=&page=&limit=` | manager (promoters only), admin |
-| POST | `/users` | admin: `fullName, email, mobile, password, role` |
-| PATCH | `/users/:id/role` | admin: `{ role }` |
-| PATCH | `/users/:id/status` | admin: `{ isActive }` |
+| GET | `/users?role=&q=&page=&limit=` | manager (promoters only), admin (no super admins), superadmin (also `status=active\|inactive`) |
+| POST | `/users` | admin, superadmin: `fullName, email, mobile, password, role` |
+| PATCH | `/users/:id/role` | admin, superadmin: `{ role }` |
+| PATCH | `/users/:id/status` | admin, superadmin: `{ isActive }` |
+| GET | `/superadmin/performance?period=7d\|30d\|90d\|all` | superadmin: summary, daily trend, per-user performance |
+| DELETE | `/superadmin/users/:id` | superadmin: hard delete of the user and everything they own |
 | POST | `/uploads/image` | logged in: multipart `image, folder?` → `{ url, publicId }` |
 | GET | `/chat/channels` | logged in: channels + your `unreadCount` |
 | GET | `/chat/channels/:id/messages?before=&limit=` | logged in: page oldest→newest, `hasMore`, `pinned` |

@@ -71,11 +71,11 @@ async function backfillLastMessages() {
 
 // ── Access rules ─────────────────────────────────────────────────────────────
 
-export const TRAINER_ROLES = ['manager', 'admin'];
+export const TRAINER_ROLES = ['manager', 'admin', 'superadmin'];
 
 const idOf = (v) => (v?._id ?? v).toString();
 
-export const isAppAdmin = (user) => user?.role === 'admin';
+export const isAppAdmin = (user) => user?.role === 'admin' || user?.role === 'superadmin';
 const isTrainer = (user) => TRAINER_ROLES.includes(user?.role);
 
 export function isMember(conversation, userId) {

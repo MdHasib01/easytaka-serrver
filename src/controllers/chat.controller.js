@@ -17,6 +17,7 @@ import {
   canRead,
   permissionsFor,
   isMember,
+  isAppAdmin,
 } from '../services/chat.service.js';
 import { notifyUsers } from '../services/notification.service.js';
 
@@ -106,7 +107,7 @@ function announceConversationChanged(conversation, extraUserIds = []) {
 // GET /api/chat/channels — every conversation the caller can see, with their unread count
 export async function listChannels(req, res) {
   const me = req.user._id;
-  const groups = req.user.role === 'admin' ? { type: 'group' } : { type: 'group', members: me };
+  const groups = isAppAdmin(req.user) ? { type: 'group' } : { type: 'group', members: me };
   const filter = {
     $or: [
       { type: 'channel' },
@@ -148,7 +149,8 @@ export async function listChannels(req, res) {
 // GET /api/chat/contacts?q= — people the caller can start a chat with or add to a group
 export async function listContacts(req, res) {
   const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 60) : '';
-  const filter = { isActive: true, _id: { $ne: req.user._id } };
+  // Super admins run the console only; they are not chat contacts.
+  const filter = { isActive: true, _id: { $ne: req.user._id }, role: { $ne: 'superadmin' } };
   if (q) filter.fullName = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
 
   const users = await User.find(filter).select(MEMBER_SELECT).sort({ fullName: 1 }).limit(MAX_CONTACTS);
@@ -286,7 +288,7 @@ export async function removeGroupMember(req, res) {
   conversation.admins = conversation.admins.filter((m) => m.toString() !== targetId);
   // Keep at least one group admin among regular members, so the group stays manageable.
   if (!conversation.admins.length && conversation.members.length) {
-    const nonAdmins = await User.find({ _id: { $in: conversation.members }, role: { $ne: 'admin' } }).distinct(
+    const nonAdmins = await User.find({ _id: { $in: conversation.members }, role: { $nin: ['admin', 'superadmin'] } }).distinct(
       '_id'
     );
     const heir = conversation.members.find((m) => nonAdmins.some((id) => id.equals(m)));

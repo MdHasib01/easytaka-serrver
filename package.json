@@ -8,6 +8,7 @@
     "dev": "node --watch-path=./src --watch-preserve-output src/server.js",
     "start": "node src/server.js",
     "seed:admin": "node src/scripts/seedAdmin.js",
+    "seed:superadmin": "node src/scripts/seedSuperAdmin.js",
     "seed:users": "node src/scripts/seedUsers.js",
     "seed:products": "node src/scripts/seedProducts.js",
     "migrate:script-types": "node src/scripts/migrateScriptTypes.js",

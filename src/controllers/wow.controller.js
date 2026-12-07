@@ -2,11 +2,12 @@ import { WowOffer, WOW_TAGS } from '../models/WowOffer.js';
 import { WowSubmission } from '../models/WowSubmission.js';
 import { OPEN_STATUSES } from '../models/rewards.common.js';
 import { ApiError } from '../utils/ApiError.js';
+import { isAdminRole } from '../models/User.js';
 import { objectId, optionalUrl, money, requireStr, screenshots, str } from '../utils/rewardInput.js';
 import { signalApprovalsChanged } from '../services/claimable.service.js';
 import { emitToMembers } from '../realtime/socket.js';
 
-const isAdmin = (req) => req.user.role === 'admin';
+const isAdmin = (req) => isAdminRole(req.user.role);
 
 function offerOpenForSubmissions(offer) {
   if (!offer.isActive) return 'This offer is closed';
