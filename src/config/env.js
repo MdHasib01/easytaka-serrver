@@ -21,6 +21,8 @@ export const env = {
   mongoUri: process.env.MONGO_URI,
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  /** Optional dedicated key for encrypting saved "My Army" passwords; falls back to JWT_SECRET. */
+  armySecret: process.env.ARMY_SECRET || '',
   cloudinary: {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME,
     apiKey: process.env.CLOUDINARY_API_KEY,

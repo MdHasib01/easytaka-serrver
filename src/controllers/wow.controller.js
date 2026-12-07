@@ -1,5 +1,6 @@
 import { WowOffer, WOW_TAGS } from '../models/WowOffer.js';
 import { WowSubmission } from '../models/WowSubmission.js';
+import { OPEN_STATUSES } from '../models/rewards.common.js';
 import { ApiError } from '../utils/ApiError.js';
 import { objectId, optionalUrl, money, requireStr, screenshots, str } from '../utils/rewardInput.js';
 import { signalApprovalsChanged } from '../services/claimable.service.js';
@@ -80,6 +81,31 @@ export async function updateOffer(req, res) {
   if (!offer) throw ApiError.notFound('Offer not found');
   emitToMembers('wow:changed', { at: Date.now() });
   res.json({ success: true, offer });
+}
+
+// DELETE /api/wow-offers/:id (admin)
+// Refused while any submission still needs a decision or a resubmission: approving it needs the offer.
+// Reviewed submissions keep their own copy of the title and reward, so history is unaffected.
+export async function deleteOffer(req, res) {
+  objectId(req.params.id, 'offer');
+  const offer = await WowOffer.findById(req.params.id);
+  if (!offer) throw ApiError.notFound('Offer not found');
+
+  const waiting = await WowSubmission.countDocuments({
+    offer: offer._id,
+    status: { $in: [...OPEN_STATUSES, 'Revision Required'] },
+  });
+  if (waiting > 0) {
+    throw ApiError.badRequest(
+      `${waiting} submission${waiting === 1 ? ' is' : 's are'} still waiting on this offer. Review ${
+        waiting === 1 ? 'it' : 'them'
+      } first, or close the offer instead.`
+    );
+  }
+
+  await offer.deleteOne();
+  emitToMembers('wow:changed', { at: Date.now() });
+  res.json({ success: true });
 }
 
 // POST /api/wow-offers/:id/submit  { proofLink, screenshots, note }

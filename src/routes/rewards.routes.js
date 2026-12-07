@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { protect, authorize } from '../middleware/auth.js';
-import { listOffers, createOffer, updateOffer, submitOffer, mySubmissions } from '../controllers/wow.controller.js';
+import { listOffers, createOffer, updateOffer, deleteOffer, submitOffer, mySubmissions } from '../controllers/wow.controller.js';
 import { createConvince, resubmitConvince, myConvince } from '../controllers/convince.controller.js';
 import { myClaimable, createWithdrawal } from '../controllers/claimable.controller.js';
 import {
@@ -19,6 +19,7 @@ wowRouter.get('/', listOffers);
 wowRouter.get('/submissions/mine', mySubmissions);
 wowRouter.post('/', authorize('admin'), createOffer);
 wowRouter.patch('/:id', authorize('admin'), updateOffer);
+wowRouter.delete('/:id', authorize('admin'), deleteOffer);
 wowRouter.post('/:id/submit', authorize('promoter'), submitOffer);
 
 /** Special Convince — mounted at /api/convince */
