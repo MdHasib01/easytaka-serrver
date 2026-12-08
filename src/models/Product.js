@@ -103,6 +103,11 @@ const productSchema = new mongoose.Schema(
     competitors: { type: [competitorSchema], default: [] },
     sortOrder: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true, index: true },
+    /**
+     * Whether non-admin roles may open the product's details page. When false they still see the
+     * card (name, photo, price, tagline) but not the details. Admins always see everything.
+     */
+    detailsPublished: { type: Boolean, default: false },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   },
   {

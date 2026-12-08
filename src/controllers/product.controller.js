@@ -28,12 +28,30 @@ async function uniqueSlug(base) {
   throw ApiError.badRequest('Could not find a free id for this product');
 }
 
-/** Finds a product by its public slug; inactive products are visible to admins only. */
+/**
+ * Finds a product by its public slug. Inactive products are visible to admins only, and so are the
+ * details of products whose details aren't published yet.
+ */
 async function findBySlug(req) {
   const slug = slugify(req.params.slug);
   const product = slug ? await Product.findOne({ slug }) : null;
   if (!product || (!product.isActive && !isAdmin(req))) throw ApiError.notFound('Product not found');
+  if (!product.detailsPublished && !isAdmin(req)) {
+    throw ApiError.forbidden('This product’s details are not published yet');
+  }
   return product;
+}
+
+/** Fields a non-admin may see on the card of a product whose details aren't published. */
+const CARD_FIELDS = ['id', 'name', 'tagline', 'category', 'priceBdt', 'imageUrl', 'thumbnailUrl', 'accentColor', 'sortOrder', 'isActive', 'detailsPublished'];
+
+/** The product as the requester may see it: whole for admins or when published, else card only. */
+function forViewer(req, product) {
+  const json = product.toJSON();
+  if (json.detailsPublished || isAdmin(req)) return json;
+  const card = { overview: '', targetAudience: [], benefits: [], faqs: [], scripts: [], trainingVideos: [], materials: [], competitors: [] };
+  for (const key of CARD_FIELDS) if (json[key] !== undefined) card[key] = json[key];
+  return card;
 }
 
 function stringList(value, label, { maxItems = 20, maxLen = 300 } = {}) {
@@ -110,6 +128,7 @@ function readProductBody(body, partial) {
     out.sortOrder = n;
   }
   if (has('isActive')) out.isActive = Boolean(body.isActive);
+  if (has('detailsPublished')) out.detailsPublished = Boolean(body.detailsPublished);
   return out;
 }
 
@@ -144,10 +163,10 @@ const announce = (slug) => emitToMembers('products:changed', { slug, at: Date.no
 export async function listProducts(req, res) {
   const filter = isAdmin(req) && req.query.all === '1' ? {} : { isActive: true };
   const products = await Product.find(filter).sort({ sortOrder: 1, createdAt: 1 }).limit(500);
-  res.json({ success: true, products });
+  res.json({ success: true, products: products.map((p) => forViewer(req, p)) });
 }
 
-// GET /api/products/:slug
+// GET /api/products/:slug — 403 for non-admins while the details aren't published
 export async function getProduct(req, res) {
   const product = await findBySlug(req);
   res.json({ success: true, product });
