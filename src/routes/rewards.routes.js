@@ -8,8 +8,10 @@ import {
   getStats,
   decideConvince,
   decideWow,
+  decideWork,
   decideWithdrawal,
 } from '../controllers/approvals.controller.js';
+import { listWork, createWork, resubmitWork } from '../controllers/work.controller.js';
 import { getRewards, updateRewards } from '../controllers/rewardSettings.controller.js';
 
 /** WOW Offers — mounted at /api/wow-offers */
@@ -29,6 +31,13 @@ convinceRouter.get('/mine', myConvince);
 convinceRouter.post('/', authorize('promoter'), createConvince);
 convinceRouter.patch('/:id', authorize('promoter'), resubmitConvince);
 
+/** Work submissions — mounted at /api/work (list: own for promoters, everyone's for managers & admins) */
+export const workRouter = Router();
+workRouter.use(protect);
+workRouter.get('/', listWork);
+workRouter.post('/', authorize('promoter'), createWork);
+workRouter.patch('/:id', authorize('promoter'), resubmitWork);
+
 /** Claimable Balance — mounted at /api/claimable */
 export const claimableRouter = Router();
 claimableRouter.use(protect);
@@ -42,6 +51,7 @@ approvalsRouter.get('/queue', getQueue);
 approvalsRouter.get('/stats', getStats);
 approvalsRouter.patch('/convince/:id', decideConvince);
 approvalsRouter.patch('/wow/:id', decideWow);
+approvalsRouter.patch('/work/:id', decideWork);
 approvalsRouter.patch('/withdrawals/:id', authorize('admin'), decideWithdrawal);
 
 /** Reward settings — mounted at /api/settings/rewards */

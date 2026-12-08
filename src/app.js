@@ -18,6 +18,7 @@ import {
   claimableRouter,
   approvalsRouter,
   rewardSettingsRouter,
+  workRouter,
 } from './routes/rewards.routes.js';
 import { notFound, errorHandler } from './middleware/error.js';
 
@@ -61,6 +62,7 @@ app.use('/api/wow-offers', wowRouter);
 app.use('/api/convince', convinceRouter);
 app.use('/api/claimable', claimableRouter);
 app.use('/api/approvals', approvalsRouter);
+app.use('/api/work', workRouter);
 app.use('/api/settings/rewards', rewardSettingsRouter);
 
 app.use(notFound);

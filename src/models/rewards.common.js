@@ -31,9 +31,10 @@ export function rewardToJSON(_doc, ret) {
     const v = ret[key];
     if (v instanceof mongoose.Types.ObjectId) {
       ret[key] = v.toString();
-    } else if (v && typeof v === 'object' && v._id) {
+    } else if (v && typeof v === 'object' && (v._id || v.id)) {
+      // A populated ref; it may already have gone through its own toJSON (User's swaps _id for id).
       ret[key] = {
-        id: v._id.toString(),
+        id: String(v._id ?? v.id),
         fullName: v.fullName ?? '',
         avatarUrl: v.avatar?.url ?? '',
         ...(v.title !== undefined ? { title: v.title } : {}),

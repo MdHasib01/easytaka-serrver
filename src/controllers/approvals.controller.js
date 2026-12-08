@@ -1,4 +1,6 @@
 import { ConvinceSubmission } from '../models/ConvinceSubmission.js';
+import { WorkSubmission } from '../models/WorkSubmission.js';
+import { signalWorkChanged } from './work.controller.js';
 import { isAdminRole } from '../models/User.js';
 import { WowOffer } from '../models/WowOffer.js';
 import { WowSubmission } from '../models/WowSubmission.js';
@@ -21,20 +23,22 @@ const fmt = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 
 
 async function buildStats(includePayouts) {
   const since = startOfDhakaDay();
-  const [pendingConvince, pendingWow, pendingPayouts, approvedToday, creditedToday] = await Promise.all([
+  const [pendingConvince, pendingWow, pendingWork, pendingPayouts, approvedToday, creditedToday] = await Promise.all([
     ConvinceSubmission.countDocuments({ status: { $in: OPEN_STATUSES } }),
     WowSubmission.countDocuments({ status: { $in: OPEN_STATUSES } }),
+    WorkSubmission.countDocuments({ status: { $in: OPEN_STATUSES } }),
     includePayouts ? WithdrawalRequest.countDocuments({ status: 'Requested' }) : Promise.resolve(0),
     Promise.all([
       ConvinceSubmission.countDocuments({ status: 'Approved', reviewedAt: { $gte: since } }),
       WowSubmission.countDocuments({ status: 'Approved', reviewedAt: { $gte: since } }),
-    ]).then(([a, b]) => a + b),
+      WorkSubmission.countDocuments({ status: 'Approved', reviewedAt: { $gte: since } }),
+    ]).then(([a, b, c]) => a + b + c),
     ClaimableTransaction.aggregate([
       { $match: { type: { $in: ['Convince Bonus', 'WOW Offer Reward'] }, createdAt: { $gte: since } } },
       { $group: { _id: null, total: { $sum: '$amountBdt' } } },
     ]).then((r) => Math.round((r[0]?.total ?? 0) * 100) / 100),
   ]);
-  return { pendingConvince, pendingWow, pendingPayouts, approvedToday, creditedTodayBdt: creditedToday };
+  return { pendingConvince, pendingWow, pendingWork, pendingPayouts, approvedToday, creditedTodayBdt: creditedToday };
 }
 
 // GET /api/approvals/queue — open items for approvers (+ payout requests for admins)
@@ -165,6 +169,26 @@ export async function decideConvince(req, res) {
   await notifyDecision(doc, decision, 'Special Convince', decision === 'Approved' ? fmt(doc.bonusBdt) : '');
   signalRewardsChanged(doc.user);
   signalApprovalsChanged();
+  res.json({ success: true, submission: doc });
+}
+
+// PATCH /api/approvals/work/:id { decision, note } — routine work earns XP only, no money
+export async function decideWork(req, res) {
+  objectId(req.params.id, 'submission');
+  const { decision, note } = readDecision(req.body);
+  const current = await WorkSubmission.findById(req.params.id);
+  if (!current) throw ApiError.notFound('Submission not found');
+  if (current.user.equals(req.user._id)) throw ApiError.forbidden('You cannot review your own submission');
+
+  const doc = await transition(WorkSubmission, current._id, req.user._id, decision, note);
+  const label = `Work "${doc.workType}"${doc.productName ? ` (${doc.productName})` : ''}`;
+  await notifyDecision(doc, decision, label, '');
+  signalWorkChanged(doc.user);
+  signalApprovalsChanged();
+  await doc.populate([
+    { path: 'user', select: USER_FIELDS },
+    { path: 'reviewer', select: 'fullName avatar' },
+  ]);
   res.json({ success: true, submission: doc });
 }
 
