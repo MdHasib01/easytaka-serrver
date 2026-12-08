@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { ArmyAccount, ARMY_MAX, profileUrlKey } from '../models/ArmyAccount.js';
+import { ArmyAccount, ARMY_MAX, ARMY_ROLES, BABY_AGE_MAX_MONTHS, profileUrlKey } from '../models/ArmyAccount.js';
 import { ApiError } from '../utils/ApiError.js';
 import { encryptSecret, decryptSecret } from '../utils/secretBox.js';
 
@@ -24,6 +24,36 @@ function checkSecretLengths({ password, notes }) {
   }
   if (notes !== undefined && notes.length > NOTES_MAX) {
     throw ApiError.badRequest(`Notes must be ${NOTES_MAX} characters or fewer`, { notes: 'Notes are too long' });
+  }
+}
+
+/** '' clears the role; anything else must be one of ARMY_ROLES. */
+function parseRole(raw) {
+  const role = String(raw ?? '').trim();
+  if (role && !ARMY_ROLES.includes(role)) {
+    throw ApiError.badRequest('Choose how this account behaves', { role: 'Invalid behaviour' });
+  }
+  return role;
+}
+
+/** null / '' clears the age; otherwise a whole number of months, 0–BABY_AGE_MAX_MONTHS. */
+function parseBabyAge(raw) {
+  if (raw === null || raw === '') return null;
+  const months = Number(raw);
+  if (!Number.isInteger(months) || months < 0 || months > BABY_AGE_MAX_MONTHS) {
+    const msg = "Baby's age should be between 0 months and 18 years";
+    throw ApiError.badRequest(msg, { babyAgeMonths: msg });
+  }
+  return months;
+}
+
+/** Applies { role, babyAgeMonths } from a request body; fields left out are unchanged. */
+function applyPersona(account, body) {
+  if (body.role !== undefined) account.role = parseRole(body.role);
+  if (body.babyAgeMonths !== undefined) {
+    const months = parseBabyAge(body.babyAgeMonths);
+    account.babyAgeMonths = months;
+    account.babyAgeAsOf = months === null ? null : new Date();
   }
 }
 
@@ -60,7 +90,7 @@ export async function listArmy(req, res) {
   res.json({ success: true, accounts, max: ARMY_MAX });
 }
 
-// POST /api/army { name, profileUrl, loginId?, password?, notes? }
+// POST /api/army { name, profileUrl, loginId?, password?, notes?, role?, babyAgeMonths? }
 export async function createArmyAccount(req, res) {
   const body = req.body ?? {};
   const count = await ArmyAccount.countDocuments({ owner: req.user._id });
@@ -82,11 +112,13 @@ export async function createArmyAccount(req, res) {
     passwordEnc: encryptSecret(password),
     notesEnc: encryptSecret(notes),
   });
+  applyPersona(account, body);
   await saveFriendly(account);
   res.status(201).json({ success: true, account });
 }
 
-// PATCH /api/army/:id — any of { name, profileUrl, loginId, password, notes }; '' clears password/notes.
+// PATCH /api/army/:id — any of { name, profileUrl, loginId, password, notes, role, babyAgeMonths };
+// '' clears password/notes/role, null clears the baby's age.
 export async function updateArmyAccount(req, res) {
   const body = req.body ?? {};
   const account = await findOwn(req);
@@ -106,6 +138,7 @@ export async function updateArmyAccount(req, res) {
   checkSecretLengths({ password, notes });
   if (password !== undefined) account.passwordEnc = encryptSecret(password);
   if (notes !== undefined) account.notesEnc = encryptSecret(notes);
+  applyPersona(account, body);
 
   await saveFriendly(account);
   res.json({ success: true, account });

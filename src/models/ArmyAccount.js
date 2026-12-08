@@ -3,6 +3,15 @@ import mongoose from 'mongoose';
 /** How many Facebook IDs ("army") one promoter can keep. */
 export const ARMY_MAX = 5;
 
+/**
+ * How an account behaves in the mom groups. Problem/question profiles raise issues;
+ * answer/promotion profiles reply and recommend. '' = not set yet.
+ */
+export const ARMY_ROLES = ['problem', 'question', 'answer', 'promotion'];
+
+/** Oldest baby age accepted, in months (18 years). */
+export const BABY_AGE_MAX_MONTHS = 216;
+
 /** Comparable form of a profile link: no scheme, no www./m., no trailing slash, lower-case. */
 export function profileUrlKey(url) {
   return String(url ?? '')
@@ -39,6 +48,23 @@ const armyAccountSchema = new mongoose.Schema(
     passwordEnc: { type: String, default: '' },
     /** Free text: recovery email, 2FA backup codes, date of birth used on the account… */
     notesEnc: { type: String, default: '' },
+    /** Persona behaviour: one of ARMY_ROLES, or '' when not set. */
+    role: {
+      type: String,
+      enum: { values: ['', ...ARMY_ROLES], message: 'Choose how this account behaves' },
+      default: '',
+    },
+    /**
+     * The persona's baby's age in whole months on `babyAgeAsOf`. The client adds the months
+     * elapsed since then, so the baby keeps growing and the persona stays consistent over time.
+     */
+    babyAgeMonths: {
+      type: Number,
+      min: [0, "Baby's age can't be negative"],
+      max: [BABY_AGE_MAX_MONTHS, "Baby's age is too high"],
+      default: null,
+    },
+    babyAgeAsOf: { type: Date, default: null },
   },
   {
     timestamps: true,
