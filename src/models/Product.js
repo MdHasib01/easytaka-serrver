@@ -4,6 +4,8 @@ import mongoose from 'mongoose';
 export const DEFAULT_SCRIPT_TYPES = ['Post', 'Comment', 'Comment Reply', 'Inbox Reply'];
 export const MAX_SCRIPTS_PER_PRODUCT = 60;
 export const MAX_COMPETITORS_PER_PRODUCT = 30;
+/** Direct: same kind of product. Indirect: a different product that meets the same need. */
+export const COMPETITOR_KINDS = ['direct', 'indirect'];
 
 /** Cloudinary image reference. `publicId` is kept so a replaced image can be deleted. */
 const imageSchema = new mongoose.Schema(
@@ -47,6 +49,8 @@ const materialSchema = new mongoose.Schema({
 const competitorSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
+    /** Competitors saved before this field existed are direct. */
+    kind: { type: String, enum: COMPETITOR_KINDS, default: 'direct' },
     image: { type: imageSchema, default: () => ({}) },
     facebookUrl: { type: String, trim: true, maxlength: 600, default: '' },
     websiteUrl: { type: String, trim: true, maxlength: 600, default: '' },
@@ -58,6 +62,7 @@ competitorSchema.set('toJSON', {
   transform(_doc, ret) {
     ret.id = ret._id.toString();
     ret.imageUrl = ret.image?.url || '';
+    ret.kind = ret.kind === 'indirect' ? 'indirect' : 'direct';
     delete ret._id;
     delete ret.image;
     return ret;

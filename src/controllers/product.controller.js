@@ -279,6 +279,7 @@ function linkOrEmpty(value, label) {
 function readCompetitorBody(body) {
   return {
     name: requireStr(body.name, 'Competitor name', 120),
+    kind: body.kind === 'indirect' ? 'indirect' : 'direct',
     facebookUrl: linkOrEmpty(body.facebookUrl, 'Facebook page'),
     websiteUrl: linkOrEmpty(body.websiteUrl, 'Website'),
     details: str(body.details, 3000),
